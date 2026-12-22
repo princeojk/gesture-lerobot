@@ -1,0 +1,7 @@
+librealsense/
+build/
+.venv311/
+__pycache__/
+hand_landmarker.task
+devicecheck/
+typings/
