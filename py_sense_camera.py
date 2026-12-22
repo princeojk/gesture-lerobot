@@ -1,6 +1,8 @@
 import pyrealsense2 as rs
 import numpy as np
 import cv2
+from media_pipe import Handmarker
+
 
 # ct = ctx()
 
@@ -12,9 +14,13 @@ import cv2
 pipeline = rs.pipeline()
 config = rs.config()
 
+hand = Handmarker()
+
 # Get device product line for setting a supporting resolution
 pipeline_wrapper = rs.pipeline_wrapper(pipeline)
-pipeline_profile = config.resolve(pipeline_wrapper) # reroute when no real sense camera is connected
+pipeline_profile = config.resolve(
+    pipeline_wrapper
+)  # reroute when no real sense camera is connected
 device = pipeline_profile.get_device()
 device_product_line = str(device.get_info(rs.camera_info.product_line))
 
@@ -33,6 +39,7 @@ config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
 # Start streaming
 pipeline.start(config)
 
+cv2.namedWindow("RealSense", cv2.WINDOW_GUI_EXPANDED)
 try:
     while True:
         # Wait for a coherent pair of frames: depth and color
@@ -54,7 +61,7 @@ try:
         depth_colormap_dim = depth_colormap.shape
         color_colormap_dim = color_image.shape
 
-        # If depth and color resolutions are different, resize color image to match depth image for display
+        # If depth and color resolutions are different, resize color image to match depth
         if depth_colormap_dim != color_colormap_dim:
             resized_color_image = cv2.resize(
                 color_image,
@@ -65,11 +72,16 @@ try:
         else:
             images = np.hstack((color_image, depth_colormap))
 
-        # Show images
-        cv2.namedWindow("RealSense", cv2.WINDOW_AUTOSIZE)
-        cv2.imshow("RealSense", images)
-        cv2.waitKey(1)
+        image_rgb = cv2.cvtColor(color_image, cv2.COLOR_BGR2RGB)
+        hand.create_handMarker(image_rgb, int(color_frame.get_timestamp()))
 
+        annotated = color_image.copy()
+        hand.draw(annotated)
+        # Show images
+        cv2.imshow("RealSense", annotated)
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
 finally:
     # Stop streaming
+    hand.landmarker.close()
     pipeline.stop()
