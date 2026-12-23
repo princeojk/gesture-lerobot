@@ -17,12 +17,12 @@ The plan has three parts:
 ## Where things stand
 
 - [x] Intel RealSense D435i streaming colour and depth in Python
-- [ ] Hand tracking with depth
+- [x] Hand tracking using color frame only
 - [ ] Gesture dataset and classifier
 - [ ] Hand-to-robot mapping (simulation first)
 - [ ] Demonstration recording and policy training
+- [ ] Introduce depth frame and compare difference
 - [ ] Web app with analytics and export
-- [ ] User testing on a warehouse sorting task
 
 ## Built with
 
